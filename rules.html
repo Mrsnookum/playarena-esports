@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tournament Rules | PlayArena</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --primary: #00e0ff; --bg: #0b0f1a; --card-bg: rgba(22, 28, 51, 0.8); }
+    * { box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: var(--bg); color: #fff; margin: 0; padding: 20px; }
+    .container { max-width: 600px; margin: 0 auto; }
+    
+    .header { text-align: center; padding: 30px 0; }
+    .logo { font-weight: 800; color: var(--primary); font-size: 1.5rem; letter-spacing: 2px; }
+    
+    .rule-card { 
+      background: var(--card-bg); 
+      padding: 25px; 
+      border-radius: 20px; 
+      border: 1px solid rgba(255,255,255,0.1); 
+      margin-bottom: 20px;
+    }
+    
+    h2 { color: var(--primary); font-size: 1.1rem; margin-top: 0; text-transform: uppercase; }
+    p, li { font-size: 0.9rem; color: #cfd3ff; line-height: 1.6; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 10px; }
+
+    .back-btn {
+      display: block; width: 100%; text-align: center;
+      background: transparent; color: var(--primary);
+      padding: 15px; border-radius: 12px; border: 1px solid var(--primary);
+      text-decoration: none; font-weight: 700; margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="logo">PLAYARENA</div>
+    <p style="font-size: 0.8rem; opacity: 0.7;">Official Tournament Regulations</p>
+  </div>
+
+  <div class="rule-card">
+    <h2>1. Fair Play & Integrity</h2>
+    <ul>
+      <li>Any form of lag switching or network tampering will result in an immediate permanent ban.</li>
+      <li>Players must use the eFootball ID registered on their PlayArena profile.</li>
+      <li>Respect your opponent. Toxic behavior in match chats is not allowed.</li>
+    </ul>
+  </div>
+
+  <div class="rule-card">
+    <h2>2. Result Reporting</h2>
+    <ul>
+      <li>Results must be submitted within 15 minutes of match completion via the Dashboard.</li>
+      <li>You must take a clear screenshot of the final score screen in-game.</li>
+      <li>Fake score reporting will result in a 30-day suspension from all tournaments.</li>
+    </ul>
+  </div>
+
+  <div class="rule-card">
+    <h2>3. Match Settings</h2>
+    <p>Unless stated otherwise in the tournament details, matches must use these settings:</p>
+    <ul>
+      <li><strong>Match Type:</strong> Friend Match</li>
+      <li><strong>Match Time:</strong> 10 Minutes</li>
+      <li><strong>Injuries:</strong> Off</li>
+      <li><strong>Extra Time/PK:</strong> On (for knockout rounds)</li>
+    </ul>
+  </div>
+
+  <a href="dashboard.html" class="back-btn">RETURN TO DASHBOARD</a>
+</div>
+
+</body>
+</html>

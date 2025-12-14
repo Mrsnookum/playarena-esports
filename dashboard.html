@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | PlayArena</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --primary: #00e0ff; --bg: #0b0f1a; --card-bg: rgba(22, 28, 51, 0.8); --success: #4CAF50; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: var(--bg); color: #fff; margin: 0; display: none; }
+    .container { max-width: 500px; margin: 0 auto; padding: 20px; }
+    .nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; }
+    .logo { font-weight: 800; color: var(--primary); font-size: 1.2rem; }
+    .logout-btn { background: rgba(255, 76, 76, 0.1); border: 1px solid #ff4c4c; color: #ff4c4c; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+
+    .profile-card { background: var(--card-bg); padding: 30px; border-radius: 24px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 25px; }
+    .avatar-ring { width: 70px; height: 70px; margin: 0 auto 15px; border-radius: 50%; border: 3px solid var(--primary); display: flex; align-items: center; justify-content: center; }
+    .player-name { font-size: 1.6rem; font-weight: 700; margin: 5px 0 20px; }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .stat-box { background: rgba(15, 20, 36, 0.6); padding: 15px; border-radius: 15px; text-align: left; }
+    .stat-label { font-size: 0.7rem; color: var(--primary); text-transform: uppercase; font-weight: 600; }
+    .stat-value { display: block; font-size: 0.85rem; font-weight: 500; margin-top: 4px; }
+
+    .section-title { font-size: 1rem; color: var(--primary); margin: 30px 0 15px; font-weight: 600; text-transform: uppercase; }
+    .action-card { background: var(--card-bg); padding: 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); }
+    .match-input { width: 100%; padding: 12px; border-radius: 10px; border: none; background: #0f1424; color: #fff; margin-bottom: 10px; font-family: inherit; }
+    .cta-btn { display: block; width: 100%; background: var(--primary); color: #000; padding: 15px; border-radius: 12px; font-weight: 700; border: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="nav"><div class="logo">PLAYARENA</div><button class="logout-btn" onclick="logout()">LOGOUT</button></div>
+
+  <div class="profile-card">
+    <div class="avatar-ring"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#00e0ff" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>
+    <h2 class="player-name" id="username">---</h2>
+    <div class="stats-grid">
+      <div class="stat-box"><span class="stat-label">eFootball ID</span><span class="stat-value" id="efid">---</span></div>
+      <div class="stat-box"><span class="stat-label">Region</span><span class="stat-value" id="region">---</span></div>
+    </div>
+  </div>
+
+  <h3 class="section-title">Submit Match Result</h3>
+  <div class="action-card">
+    <form id="resultForm">
+      <input type="text" id="opp_id" class="match-input" placeholder="Opponent Player ID" required>
+      <div style="display:flex; gap:10px;">
+        <input type="number" id="my_score" class="match-input" placeholder="Your Score" required>
+        <input type="number" id="opp_score" class="match-input" placeholder="Opp Score" required>
+      </div>
+      <button type="submit" class="cta-btn" id="subBtn">SUBMIT RESULT</button>
+    </form>
+    <div id="resStatus" style="text-align:center; font-size:0.8rem; margin-top:10px;"></div>
+  </div>
+</div>
+
+<h3 class="section-title">My Match History</h3>
+<div class="action-card">
+  <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
+    <thead>
+      <tr style="text-align: left; color: var(--primary); border-bottom: 1px solid rgba(255,255,255,0.1);">
+        <th style="padding-bottom: 10px;">Opponent</th>
+        <th style="padding-bottom: 10px;">Score</th>
+        <th style="padding-bottom: 10px;">Status</th>
+      </tr>
+    </thead>
+    <tbody id="historyBody">
+      </tbody>
+  </table>
+</div>
+
+
+<div style="text-align: center; margin-top: 20px;">
+  <a href="rules.html" style="color: var(--primary); font-size: 0.8rem; text-decoration: none; opacity: 0.8;">
+    View Tournament Rules & Regulations
+  </a>
+</div>
+
+<script>
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxwDnW3BAHs44FRdycxZZ7m_P6dfytkkPkkBWanolmnr5IqKwAZJAaqU7sYGiydTP52/exec";
+  const session = JSON.parse(localStorage.getItem('player'));
+  if (!session) window.location.href = "login.html";
+
+  window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('username').innerText = session.username;
+    document.getElementById('efid').innerText = session.efid;
+    document.getElementById('region').innerText = session.country;
+    document.body.style.display = "block";
+  });
+
+  document.getElementById('resultForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const status = document.getElementById('resStatus');
+    status.innerText = "Processing...";
+    
+    const payload = {
+      action: "submitResult",
+      phone: session.phone,
+      opponent_id: document.getElementById('opp_id').value,
+      score: document.getElementById('my_score').value + "-" + document.getElementById('opp_score').value
+    };
+
+    try {
+      await fetch(WEB_APP_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
+      status.innerText = "Result submitted for verification!";
+      status.style.color = "var(--success)";
+      e.target.reset();
+    } catch (e) { status.innerText = "Connection error."; }
+  });
+
+  function logout() { localStorage.removeItem('player'); window.location.href = "login.html"; }
+
+// Function to load only this player's specific history
+async function loadMyHistory() {
+  try {
+    const response = await fetch(WEB_APP_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "getAdminData" }) // Reusing existing fetch logic
+    });
+    const data = await response.json();
+
+    if (data.success) {
+      const historyBody = document.getElementById('historyBody');
+      
+      // Filter results to show only matches submitted by this player's phone
+      const myMatches = data.results.filter(row => row[1].toString() === session.phone.toString());
+
+      if (myMatches.length === 0) {
+        historyBody.innerHTML = '<tr><td colspan="3" style="padding-top:15px; text-align:center; opacity:0.5;">No history found.</td></tr>';
+        return;
+      }
+
+      historyBody.innerHTML = myMatches.map(row => {
+        const status = (row[4] || 'PENDING').toUpperCase();
+        const statusColor = status === 'VERIFIED' ? '#4CAF50' : '#ffcc00';
+        
+        return `
+          <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+            <td style="padding: 12px 0;">${row[2]}</td>
+            <td>${row[3]}</td>
+            <td style="color: ${statusColor}; font-weight: bold;">${status}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+  } catch (e) {
+    console.error("History load error:", e);
+  }
+}
+
+// Update the DOMContentLoaded listener to include this call
+window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('username').innerText = session.username;
+    document.getElementById('efid').innerText = session.efid;
+    document.getElementById('region').innerText = session.country;
+    document.body.style.display = "block";
+    loadMyHistory(); // Call the history loader
+});
+
+
+</script>
+</body>
+</html>

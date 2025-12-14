@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register | PlayArena</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #0b0f1a, #0f1424); color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+    .card { background: #161c33; padding: 40px; border-radius: 20px; width: 100%; max-width: 450px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); margin: 20px; }
+    h2 { text-align: center; margin-bottom: 5px; }
+    p.subtitle { text-align: center; color: #cfd3ff; margin-bottom: 25px; font-size: 0.9rem; }
+    label { display: block; margin-bottom: 6px; font-size: 0.85rem; color: #00e0ff; }
+    input, select { width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: none; background: #0f1424; color: #fff; font-size: 0.9rem; font-family: inherit; }
+    input:focus { outline: 2px solid #00e0ff; }
+    button { width: 100%; padding: 14px; background: #00e0ff; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; color: #000; margin-top: 10px; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status { text-align: center; margin-top: 15px; font-size: 0.85rem; min-height: 20px; }
+    .footer-text { margin-top: 20px; text-align: center; font-size: 0.9rem; color: #cfd3ff; }
+    .footer-text a { color: #00e0ff; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Create Account</h2>
+  <p class="subtitle">Join the elite eFootball community</p>
+
+  <form id="regForm">
+    <label>Username</label>
+    <input type="text" id="username" placeholder="Gaming Name" required />
+
+    <label>eFootball Player ID</label>
+    <input type="text" id="efootball_id" placeholder="123-456-789" required />
+
+    <label>Phone Number</label>
+    <input type="tel" id="phone" placeholder="e.g. 07xxxxxxxx" required />
+
+    <label>Country</label>
+    <select id="country" required>
+      <option value="" disabled selected>Select your country</option>
+      <option value="Kenya">Kenya</option>
+      <option value="Nigeria">Nigeria</option>
+    </select>
+
+    <button type="submit" id="regBtn">Register Player</button>
+  </form>
+
+  <div class="status" id="status"></div>
+
+  <div class="footer-text">
+    Already have an account? <a href="login.html">Login</a>
+  </div>
+</div>
+
+<script>
+  // Ensure this URL matches your deployed Google Web App URL
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxwDnW3BAHs44FRdycxZZ7m_P6dfytkkPkkBWanolmnr5IqKwAZJAaqU7sYGiydTP52/exec";
+
+  document.getElementById('regForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const status = document.getElementById('status');
+    const btn = document.getElementById('regBtn');
+
+    // Collect data
+    const payload = {
+      action: "registerPlayer",
+      username: document.getElementById('username').value.trim(),
+      efootball_id: document.getElementById('efootball_id').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      country: document.getElementById('country').value
+    };
+
+    status.textContent = "Processing registration...";
+    status.style.color = "#00e0ff";
+    btn.disabled = true;
+
+    try {
+      const response = await fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "cors", // Changed to cors to allow response reading
+        body: JSON.stringify(payload),
+        headers: { "Content-Type": "text/plain;charset=utf-8" }
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        status.textContent = "Registration Successful! Redirecting to login...";
+        status.style.color = "#4CAF50";
+        setTimeout(() => { window.location.href = "login.html"; }, 2000);
+      } else {
+        status.textContent = result.error;
+        status.style.color = "#ff4c4c";
+        btn.disabled = false;
+      }
+    } catch (err) {
+      status.textContent = "Error: Check your internet or Web App deployment settings.";
+      status.style.color = "#ff4c4c";
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

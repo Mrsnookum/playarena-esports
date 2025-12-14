@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel | PlayArena</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --primary: #00e0ff; --bg: #0b0f1a; --card-bg: rgba(22, 28, 51, 0.8); }
+    body { font-family: 'Poppins', sans-serif; background: var(--bg); color: #fff; padding: 20px; }
+    .admin-container { max-width: 1000px; margin: 0 auto; }
+    h1, h2 { color: var(--primary); text-transform: uppercase; letter-spacing: 1px; }
+    
+    .stats-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+    .stat-card { background: var(--card-bg); padding: 20px; border-radius: 15px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
+    .stat-card h3 { font-size: 2rem; margin: 0; color: var(--primary); }
+
+    table { width: 100%; border-collapse: collapse; background: var(--card-bg); border-radius: 15px; overflow: hidden; margin-top: 10px; }
+    th, td { padding: 15px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
+    th { background: rgba(0, 224, 255, 0.1); color: var(--primary); }
+    
+    .status-pending { color: #ffcc00; font-weight: bold; }
+    .status-verified { color: #4CAF50; font-weight: bold; }
+
+    .btn-approve { 
+      background: #4CAF50; color: white; border: none; padding: 8px 12px; 
+      border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.75rem; 
+    }
+    .btn-approve:disabled { background: #666; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+<div class="admin-container">
+  <h1>PlayArena Admin Console</h1>
+  
+  <div class="stats-summary">
+    <div class="stat-card"><h3 id="totalPlayers">0</h3><p>Total Players</p></div>
+    <div class="stat-card"><h3 id="pendingMatches">0</h3><p>Pending Results</p></div>
+    <div class="stat-card"><h3 id="totalRevenue">0</h3><p>Payments Received</p></div>
+  </div>
+
+  <h2>Match Results Verification</h2>
+  <table id="resultsTable">
+    <thead>
+      <tr>
+        <th>Player Phone</th>
+        <th>Opponent ID</th>
+        <th>Score</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <h2>Registered Players</h2>
+  <table id="playersTable">
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>eFootball ID</th>
+        <th>Phone</th>
+        <th>Country</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxwDnW3BAHs44FRdycxZZ7m_P6dfytkkPkkBWanolmnr5IqKwAZJAaqU7sYGiydTP52/exec"; 
+
+  async function loadAdminData() {
+    try {
+      const response = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "getAdminData" })
+      });
+      const data = await response.json();
+
+      if (data.success) {
+        document.getElementById('totalPlayers').innerText = data.players.length;
+        document.getElementById('pendingMatches').innerText = data.results.filter(r => (r[4] || '').toUpperCase() === "PENDING").length;
+        document.getElementById('totalRevenue').innerText = data.payments.length;
+
+        // Results Mapping
+        const resTable = document.querySelector("#resultsTable tbody");
+        resTable.innerHTML = data.results.map(row => {
+          const status = (row[4] || 'PENDING').toUpperCase();
+          const actionBtn = status === 'PENDING' ? 
+            `<button class="btn-approve" onclick="approveMatch('${row[0]}', '${row[1]}', this)">Approve</button>` : '--';
+          
+          return `<tr>
+            <td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td>
+            <td class="${status === 'PENDING' ? 'status-pending' : 'status-verified'}">${status}</td>
+            <td>${actionBtn}</td>
+          </tr>`;
+        }).join('');
+
+        // Players Mapping
+        const playTable = document.querySelector("#playersTable tbody");
+        playTable.innerHTML = data.players.map(row => `
+          <tr><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td>${row[4]}</td></tr>
+        `).join('');
+      }
+    } catch (e) { console.error("Load Error:", e); }
+  }
+
+  async function approveMatch(timestamp, phone, btn) {
+    if(!confirm("Verify this result?")) return;
+    btn.disabled = true;
+    btn.innerText = "...";
+    try {
+      const res = await fetch(WEB_APP_URL, { 
+        method: "POST", 
+        body: JSON.stringify({ action: "approveResult", timestamp, phone }) 
+      });
+      const data = await res.json();
+      if (data.success) loadAdminData();
+    } catch (e) { alert("Error approving."); btn.disabled = false; }
+  }
+
+  window.onload = loadAdminData;
+</script>
+</body>
+</html>

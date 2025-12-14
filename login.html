@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | PlayArena</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #0b0f1a, #0f1424); color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+    .card { background: #161c33; padding: 40px; border-radius: 20px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+    h2 { text-align: center; margin-bottom: 10px; }
+    p.subtitle { text-align: center; color: #cfd3ff; margin-bottom: 30px; }
+    label { display: block; margin-bottom: 6px; font-size: 0.9rem; }
+    input { width: 100%; padding: 12px 14px; margin-bottom: 18px; border-radius: 10px; border: none; background: #0f1424; color: #fff; font-size: 0.95rem; }
+    input:focus { outline: 2px solid #00e0ff; }
+    button { width: 100%; padding: 14px; background: #00e0ff; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; color: #000; }
+    button:disabled { opacity: 0.5; }
+    .status { text-align: center; margin-top: 15px; font-size: 0.9rem; min-height: 20px; }
+    .footer-text { margin-top: 20px; text-align: center; font-size: 0.9rem; color: #cfd3ff; }
+    .footer-text a { color: #00e0ff; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Welcome Back</h2>
+  <p class="subtitle">Login with your phone number</p>
+
+  <form id="phoneForm">
+    <label>Phone Number</label>
+    <input type="tel" id="phone" placeholder="e.g. 07xxxxxxxx" required />
+    <button type="submit" id="btn">Login with phone</button>
+  </form>
+
+  <div class="status" id="status"></div>
+
+  <div class="footer-text">
+    New player? <a href="register.html">Register</a>
+  </div>
+</div>
+
+<script>
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxwDnW3BAHs44FRdycxZZ7m_P6dfytkkPkkBWanolmnr5IqKwAZJAaqU7sYGiydTP52/exec";
+
+  document.getElementById('phoneForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const phone = document.getElementById('phone').value.trim();
+    const status = document.getElementById('status');
+    const btn = document.getElementById('btn');
+
+    status.textContent = "Verifying...";
+    status.style.color = "#00e0ff";
+    btn.disabled = true;
+
+    try {
+      const response = await fetch(WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "loginWithPhone", phone: phone }),
+        headers: { "Content-Type": "text/plain;charset=utf-8" }
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        status.textContent = "Login successful! Redirecting...";
+        status.style.color = "#4CAF50";
+        
+        // Save session
+        localStorage.setItem('player', JSON.stringify(result.player));
+        
+        setTimeout(() => { 
+          // Redirects to the dashboard.html file in your GitHub/Local folder
+          window.location.href = "dashboard.html"; 
+        }, 1200);
+      } else {
+        status.textContent = result.error;
+        status.style.color = "#ff4c4c";
+        btn.disabled = false;
+      }
+    } catch (err) {
+      status.textContent = "Network error. Make sure you deployed as 'Anyone'.";
+      status.style.color = "#ff4c4c";
+      btn.disabled = false;
+    }
+  });
+</script>
+
+</body>
+</html>
